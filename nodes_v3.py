@@ -753,8 +753,11 @@ class T8IndexTTS25SamplingConfig(io.ComfyNode):
                 io.Boolean.Input(
                     "do_sample",
                     display_name="启用随机采样",
-                    default=False,
-                    tooltip="关闭时结果更稳定；开启后 temperature/top_p/top_k 生效。",
+                    default=True,
+                    tooltip=(
+                        "默认开启，temperature/top_p/top_k 生效，固定 seed 可复现。"
+                        "关闭并使用多路 num_beams 时，个别句子中间可能多出十几秒静音。"
+                    ),
                 ),
                 io.Float.Input(
                     "temperature",
@@ -786,11 +789,12 @@ class T8IndexTTS25SamplingConfig(io.ComfyNode):
                 io.Int.Input(
                     "num_beams",
                     display_name="num_beams",
-                    default=3,
+                    default=1,
                     min=1,
                     max=10,
                     step=1,
                     advanced=True,
+                    tooltip="默认 1 路。大于 1 时使用束搜索，更慢，个别句子中间可能多出十几秒静音。",
                 ),
                 io.Float.Input(
                     "repetition_penalty",

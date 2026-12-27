@@ -301,11 +301,11 @@ def add_emotion(workflow: Workflow, mode: str, pos=(440, 0), **values: Any) -> i
 
 def sampling_values(**overrides: Any) -> dict[str, Any]:
     values = {
-        "do_sample": False,
+        "do_sample": True,
         "temperature": 0.8,
         "top_p": 0.8,
         "top_k": 30,
-        "num_beams": 3,
+        "num_beams": 1,
         "repetition_penalty": 10.0,
         "length_penalty": 0.0,
         "max_mel_tokens": 1500,

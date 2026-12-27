@@ -27,11 +27,11 @@
   "3": {
     "class_type": "T8_IndexTTS25_SamplingConfig",
     "inputs": {
-      "do_sample": false,
+      "do_sample": true,
       "temperature": 0.8,
       "top_p": 0.8,
       "top_k": 30,
-      "num_beams": 3,
+      "num_beams": 1,
       "repetition_penalty": 10.0,
       "length_penalty": 0.0,
       "max_mel_tokens": 1500,

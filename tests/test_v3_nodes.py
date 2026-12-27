@@ -96,6 +96,10 @@ def test_registers_all_pure_v3_nodes():
         item.id: item
         for item in schemas_by_id["T8_IndexTTS25_SamplingConfig"].inputs
     }
+    default_sampling = sys.modules["comfyui_indextts25_t8_test.runtime.types"].DEFAULT_SAMPLING
+    assert (default_sampling.do_sample, default_sampling.num_beams) == (True, 1)
+    for name in ("do_sample", "num_beams"):
+        assert sampling_inputs[name].as_dict()["default"] == getattr(default_sampling, name)
     normalization_input = sampling_inputs["text_normalization"].as_dict()
     assert normalization_input["display_name"] == "文本归一化（数字/日期）"
     assert "1939年" in normalization_input["tooltip"]

@@ -87,11 +87,13 @@ class EmotionConfig:
 class SamplingConfig:
     """Generation controls supported by the IndexTTS 2.5 inference API."""
 
-    do_sample: bool = False
+    # Deterministic 3-beam search can fall into a silence-token loop and insert
+    # about 18 seconds of silence inside a sentence, so sample with one beam.
+    do_sample: bool = True
     temperature: float = 0.8
     top_p: float = 0.8
     top_k: int = 30
-    num_beams: int = 3
+    num_beams: int = 1
     repetition_penalty: float = 10.0
     length_penalty: float = 0.0
     max_mel_tokens: int = 1500

@@ -21,7 +21,14 @@ IndexTTS 2.5 的 ComfyUI V3 原生节点集成。节点菜单位于：
 
 本目录固定使用 IndexTTS 2.5 推理核心和正式 2.5 模型清单，不会回退或误载 IndexTTS 2.0。
 
-当前版本基线：**ComfyUI Node 0.23.3 · Desktop 0.26.5 · Core `ee40fa7d` · Upstream Model `c39ce5ba`**。
+当前版本基线：**ComfyUI Node 0.23.4 · Desktop 0.26.5 · Core `ee40fa7d` · Upstream Model `c39ce5ba`**。
+
+### v0.23.4 默认采样改为随机采样、1 路
+
+- 默认的确定性 3 路束搜索会让个别句子中间多出约 18 秒静音，随后可能重复已念过的内容。现在未连接采样设置节点时，以及新添加的采样设置节点，都默认 `do_sample=True`、`num_beams=1`。
+- 固定 `seed` 仍可复现同一条结果；更换 `seed` 现在会真正得到不同念法，候选选优与分段语速异常重试也随之生效。
+- 已保存的工作流如果接了采样设置节点，会保留原来的数值；出现长静音时，请手动打开随机采样，并把 `num_beams` 改为 1。
+- 刷新全部 33 组 UI/API 示例工作流。
 
 ### v0.23.3 兼容 Transformers 5 与 PyTorch 2.16
 
@@ -274,7 +281,7 @@ Desktop 与 Node 是两个独立发行物，因此各自使用独立版本号；
    - 八维情感向量（高兴、愤怒、悲伤、恐惧、厌恶、低落、惊讶、自然）
    - 文本情感描述；Qwen 情感模型按需加载到同一推理设备
 3. `IndexTTS 2.5 采样设置 · T8star-Aix`
-   - 稳定默认值、随机采样、beam、temperature、top-p/top-k
+   - 默认随机采样、1 路（避免束搜索偶发的长静音），可调 beam、temperature、top-p/top-k
    - CFM 扩散步数、引导强度和噪声温度；默认保持官方 `25 / 0.7 / 1.0`
    - 按语言自动分段（EN/ES 60、AR 80、JA 100、ZH 120 Token）或手动上限
    - 标点停顿预设、自定义毫秒数、显式 `<pause=0.5>`、段间停顿与文本归一化

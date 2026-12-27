@@ -21,7 +21,14 @@ Creator: **Bilibili: T8star-Aix**.
 
 This repository is locked to the IndexTTS 2.5 inference core and the official 2.5 model manifest. It will not fall back to or accidentally load IndexTTS 2.0.
 
-Current baseline: **ComfyUI Node 0.23.3 · Desktop 0.26.5 · Core `ee40fa7d` · Upstream Model `c39ce5ba`**.
+Current baseline: **ComfyUI Node 0.23.4 · Desktop 0.26.5 · Core `ee40fa7d` · Upstream Model `c39ce5ba`**.
+
+### v0.23.4 sampling with one beam by default
+
+- The previous deterministic 3-beam default could insert about 18 seconds of silence inside a sentence and then repeat spoken text. Generation without a Sampling Settings node, and newly added Sampling Settings nodes, now default to `do_sample=True` and `num_beams=1`.
+- A fixed `seed` still reproduces the same result. Changing the `seed` now produces a different reading, so candidate selection and the segment speech-rate retry take effect.
+- Saved workflows that contain a Sampling Settings node keep their stored values. If long silence appears, enable random sampling and set `num_beams` to 1 there.
+- All 33 UI/API example pairs are regenerated.
 
 ### v0.23.3 Transformers 5 and PyTorch 2.16 compatibility
 
@@ -276,7 +283,7 @@ Desktop and Node are separate deliverables with independent versions; Core/Model
    - Eight-dimensional emotion vector: happy, angry, sad, afraid, disgusted, melancholic, surprised, and calm
    - Text emotion description, with QwenEmotion loaded on demand on the inference device
 3. `IndexTTS 2.5 Sampling Settings · T8star-Aix`
-   - Stable defaults, random sampling, beam, temperature, top-p, and top-k
+   - Random sampling with one beam by default (avoids occasional long silence from beam search), plus beam, temperature, top-p, and top-k
    - CFM diffusion steps, guidance rate, and noise temperature; official defaults remain `25 / 0.7 / 1.0`
    - Automatic language-aware segmentation (EN/ES 60, AR 80, JA 100, ZH 120 tokens) or a custom limit
    - Punctuation pause presets, custom milliseconds, explicit `<pause=0.5>`, segment gaps, and text normalization
