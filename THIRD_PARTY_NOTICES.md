@@ -24,6 +24,9 @@ Apache-2.0、BSD-3-Clause 等完整许可证文本已按 NVIDIA BigVGAN 上游�
 `incl_licenses/LICENSE_8`，并会随 Registry 安装包一同发布。这些第三方许可证与本项目根目录的
 IndexTTS 模型使用许可证同时适用；第三方代码的权利仍归各自作者所有。
 
+`indextts/gpt/_hf4_compat` 收录 Hugging Face Transformers 4.57.1 中被 5.x 移除的少量生成辅助代码，
+沿用 Apache-2.0 许可证，版权归 The HuggingFace Inc. team 所有。
+
 ## 可选 audio.cpp 实验连接器
 
 本节点仅提供对 [audio.cpp](https://github.com/0xShug0/audio.cpp) 命令行接口的隔离调用，

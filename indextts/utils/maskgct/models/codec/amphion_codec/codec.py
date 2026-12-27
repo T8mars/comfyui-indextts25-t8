@@ -10,6 +10,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 from einops import rearrange
 from torch.nn.utils import weight_norm
+from indextts.utils.jit_compat import jit_script
 
 from indextts.utils.maskgct.models.codec.amphion_codec.quantize import (
     ResidualVQ,
@@ -30,7 +31,7 @@ def WNConvTranspose1d(*args, **kwargs):
 
 
 # Scripting this brings model speed up 1.4x
-@torch.jit.script
+@jit_script
 def snake(x, alpha):
     shape = x.shape
     x = x.reshape(shape[0], shape[1], -1)

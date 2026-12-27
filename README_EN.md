@@ -21,7 +21,14 @@ Creator: **Bilibili: T8star-Aix**.
 
 This repository is locked to the IndexTTS 2.5 inference core and the official 2.5 model manifest. It will not fall back to or accidentally load IndexTTS 2.0.
 
-Current baseline: **ComfyUI Node 0.23.2 · Desktop 0.26.5 · Core `ee40fa7d` · Upstream Model `c39ce5ba`**.
+Current baseline: **ComfyUI Node 0.23.3 · Desktop 0.26.5 · Core `ee40fa7d` · Upstream Model `c39ce5ba`**.
+
+### v0.23.3 Transformers 5 and PyTorch 2.16 compatibility
+
+- Fixes model loading in current ComfyUI environments that ship Transformers 5.x. Transformers 4.52.1 through 4.57.x keep their existing behavior; no upgrade or downgrade is needed.
+- Bundles the modules that the vendored GPT-2 generation code needs but Transformers 5 removed (`indextts/gpt/_hf4_compat`), fills the generation defaults that 5.x leaves unset, and converts legacy tuple caches.
+- Supports BigVGAN loading with current `huggingface_hub` releases and PyTorch 2.16, which removed `torch.jit.script`.
+- The dependency range is now `transformers>=4.52.1,<6`; all 33 UI/API example pairs are regenerated.
 
 ### v0.23.2 isolated helper imports and actionable diagnostics
 
@@ -371,7 +378,7 @@ For the Windows portable build, run this from the ComfyUI directory:
 ..\python_embeded\python.exe -m pip install -r custom_nodes\comfyui-indextts25-T8\requirements.txt
 ```
 
-`requirements.txt` intentionally omits `torch`, `torchaudio`, and `torchvision` to avoid replacing ComfyUI's existing CUDA/PyTorch combination. If torchaudio is missing, install the version that exactly matches the existing torch build instead of installing the upstream project's complete torch lock file. Base dependencies include only runtime packages not provided by ComfyUI and have no upper bounds except the upstream compatibility boundary `transformers<5`.
+`requirements.txt` intentionally omits `torch`, `torchaudio`, and `torchvision` to avoid replacing ComfyUI's existing CUDA/PyTorch combination. If torchaudio is missing, install the version that exactly matches the existing torch build instead of installing the upstream project's complete torch lock file. Base dependencies include only runtime packages not provided by ComfyUI and have no upper bounds except the upstream compatibility boundary `transformers<6`.
 
 DeepSpeed, FlashAttention, Triton, and the BigVGAN CUDA build toolchain are **optional accelerators** and are not in `requirements.txt`. The model loader and all standard inference features work without them.
 
@@ -399,9 +406,9 @@ The pinned core has been verified on Windows, Python 3.10, and PyTorch 2.8. For 
 
 ### Dependency compatibility
 
-`transformers` has been tested with `4.52.1` and `4.57.6` (the latter with `tokenizers 0.22.2`). The supported range is `transformers>=4.52.1,<5`; transformers 5.x changes generation and cache APIs and is not currently supported.
+`transformers` has been tested with `4.52.1`, `4.57.x` (with `tokenizers 0.22.2`), `5.22.1`, and `5.27.1`. The supported range is `transformers>=4.52.1,<6`; the bundled compatibility layer provides the generation and cache APIs that 5.x removed.
 
-An existing ComfyUI installation using transformers 4.57.6 does not need a downgrade. To upgrade explicitly to the tested combination, use ComfyUI's own Python:
+An existing ComfyUI installation within this range needs no upgrade or downgrade. To install the tested 4.x combination explicitly, use ComfyUI's own Python:
 
 ```powershell
 python -m pip install --upgrade "transformers==4.57.6" "tokenizers==0.22.2"
@@ -413,7 +420,7 @@ Windows portable build:
 ..\python_embeded\python.exe -m pip install --upgrade "transformers==4.57.6" "tokenizers==0.22.2"
 ```
 
-Restart ComfyUI afterward. Do not install transformers 5.x by itself or reinstall ComfyUI's PyTorch for this purpose.
+Restart ComfyUI afterward. Do not reinstall ComfyUI's PyTorch for this purpose.
 
 ## Chinese numbers, dates, and years
 

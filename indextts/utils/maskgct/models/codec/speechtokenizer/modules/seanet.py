@@ -19,9 +19,10 @@ import torch.nn as nn
 import torch
 
 from . import SConv1d, SConvTranspose1d, SLSTM
+from indextts.utils.jit_compat import jit_script
 
 
-@torch.jit.script
+@jit_script
 def snake(x, alpha):
     shape = x.shape
     x = x.reshape(shape[0], shape[1], -1)

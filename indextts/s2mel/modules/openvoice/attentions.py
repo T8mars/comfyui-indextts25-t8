@@ -5,6 +5,7 @@ from torch.nn import functional as F
 
 from . import commons
 import logging
+from indextts.utils.jit_compat import jit_script
 
 logger = logging.getLogger(__name__)
 
@@ -24,7 +25,7 @@ class LayerNorm(nn.Module):
         return x.transpose(1, -1)
 
 
-@torch.jit.script
+@jit_script
 def fused_add_tanh_sigmoid_multiply(input_a, input_b, n_channels):
     n_channels_int = n_channels[0]
     in_act = input_a + input_b

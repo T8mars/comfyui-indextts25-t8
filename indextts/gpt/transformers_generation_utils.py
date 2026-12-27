@@ -27,11 +27,10 @@ from torch.nn import functional as F
 
 from transformers.cache_utils import (
     Cache,
-    DynamicCache,
     EncoderDecoderCache,
-    OffloadedCache,
     StaticCache,
 )
+from indextts.gpt._hf4_compat import DynamicCache, OffloadedCache, fill_generation_defaults
 try:
     from transformers.cache_utils import QuantizedCacheConfig
 except ImportError:  # Transformers 4.57+
@@ -43,8 +42,8 @@ from transformers.configuration_utils import PretrainedConfig
 from transformers.integrations.deepspeed import is_deepspeed_zero3_enabled
 from transformers.integrations.fsdp import is_fsdp_managed_module
 from transformers.modeling_outputs import CausalLMOutputWithPast, Seq2SeqLMOutput
-from transformers.pytorch_utils import isin_mps_friendly
-from transformers.tokenization_utils import ExtensionsTrie
+from indextts.gpt._hf4_compat import isin_mps_friendly
+from indextts.gpt._hf4_compat import ExtensionsTrie
 from transformers.utils import (
     ModelOutput,
     is_accelerate_available,
@@ -54,8 +53,8 @@ from transformers.utils import (
     is_torchdynamo_compiling,
     logging,
 )
-from transformers.generation.beam_constraints import DisjunctiveConstraint, PhrasalConstraint
-from transformers.generation.beam_search import BeamScorer, BeamSearchScorer, ConstrainedBeamSearchScorer
+from indextts.gpt._hf4_compat import DisjunctiveConstraint, PhrasalConstraint
+from indextts.gpt._hf4_compat import BeamScorer, BeamSearchScorer, ConstrainedBeamSearchScorer
 from transformers.generation.candidate_generator import (
     AssistedCandidateGenerator,
     AssistedCandidateGeneratorDifferentTokenizers,
@@ -86,7 +85,6 @@ from transformers.generation.logits_process import (
     ExponentialDecayLengthPenalty,
     ForcedBOSTokenLogitsProcessor,
     ForcedEOSTokenLogitsProcessor,
-    HammingDiversityLogitsProcessor,
     InfNanRemoveLogitsProcessor,
     LogitNormalization,
     LogitsProcessorList,
@@ -106,6 +104,7 @@ from transformers.generation.logits_process import (
     TypicalLogitsWarper,
     UnbatchedClassifierFreeGuidanceLogitsProcessor,
 )
+from indextts.gpt._hf4_compat import HammingDiversityLogitsProcessor
 from transformers.generation.stopping_criteria import (
     ConfidenceCriteria,
     EosTokenCriteria,
@@ -1528,6 +1527,7 @@ class GenerationMixin:
                 not is_torchdynamo_compiling()
                 and self.generation_config._from_model_config  # 1)
                 and self.generation_config._original_object_hash == hash(self.generation_config)  # 2)
+                and hasattr(self.config, "_get_non_default_generation_parameters")  # removed in Transformers 5
                 and len(self.config._get_non_default_generation_parameters()) > 0  # 3)
             ):
                 new_generation_config = GenerationConfig.from_model_config(self.config)
@@ -1563,7 +1563,7 @@ class GenerationMixin:
         else:
             model_kwargs = kwargs
 
-        return generation_config, model_kwargs
+        return fill_generation_defaults(generation_config), model_kwargs
 
     def _get_initial_cache_position(self, input_ids, model_kwargs):
         """Calculates `cache_position` for the pre-fill stage based on `input_ids` and optionally past length"""

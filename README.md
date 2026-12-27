@@ -21,7 +21,14 @@ IndexTTS 2.5 的 ComfyUI V3 原生节点集成。节点菜单位于：
 
 本目录固定使用 IndexTTS 2.5 推理核心和正式 2.5 模型清单，不会回退或误载 IndexTTS 2.0。
 
-当前版本基线：**ComfyUI Node 0.23.2 · Desktop 0.26.5 · Core `ee40fa7d` · Upstream Model `c39ce5ba`**。
+当前版本基线：**ComfyUI Node 0.23.3 · Desktop 0.26.5 · Core `ee40fa7d` · Upstream Model `c39ce5ba`**。
+
+### v0.23.3 兼容 Transformers 5 与 PyTorch 2.16
+
+- 修复新版 ComfyUI 环境（Transformers 5.x）中节点无法加载模型的问题；Transformers 4.52.1 至 4.57.x 保持原行为，不需要升级或降级。
+- 内置 GPT-2 生成代码所需、但 Transformers 5 已移除的模块改为随包提供（`indextts/gpt/_hf4_compat`），并补齐 5.x 不再填写的生成参数默认值与旧 tuple 缓存转换。
+- 兼容新版 `huggingface_hub` 的 BigVGAN 加载参数，以及移除了 `torch.jit.script` 的 PyTorch 2.16。
+- 依赖范围调整为 `transformers>=4.52.1,<6`；刷新全部 33 组 UI/API 示例工作流。
 
 ### v0.23.2 同名包导入隔离与故障提示
 
@@ -375,7 +382,7 @@ Windows 便携版通常应从 ComfyUI 目录执行：
 
 `requirements.txt` 故意不包含 `torch`、`torchaudio` 和 `torchvision`，避免覆盖 ComfyUI 已安装的
 CUDA/PyTorch 组合。若缺少 torchaudio，请安装与现有 torch 完全对应的版本，不要直接执行上游项目的
-完整 torch 锁定安装。基础依赖仅列出 ComfyUI 之外的必要运行项；除 `transformers<5` 的上游兼容边界外，
+完整 torch 锁定安装。基础依赖仅列出 ComfyUI 之外的必要运行项；除 `transformers<6` 的上游兼容边界外，
 不限制最高版本。
 
 DeepSpeed、FlashAttention、Triton 和 BigVGAN CUDA 编译工具链均为**可选加速**，没有写入
@@ -409,10 +416,10 @@ IndexTTS 生成、时间轴编辑和原文字幕回写仍然正常使用。
 
 ### 依赖版本兼容
 
-`transformers` 已实测兼容 `4.52.1` 和 `4.57.6`（后者对应 `tokenizers 0.22.2`）。依赖范围保持为
-`transformers>=4.52.1,<5`；`transformers` 5.x 的生成与缓存 API 变化较大，目前不在支持范围内。
+`transformers` 已实测兼容 `4.52.1`、`4.57.x`（对应 `tokenizers 0.22.2`）、`5.22.1` 和 `5.27.1`。依赖范围为
+`transformers>=4.52.1,<6`；5.x 移除的生成与缓存 API 由节点内置的兼容层提供。
 
-已经使用 `transformers` 4.57.6 的 ComfyUI 无需降级。需要显式升级到已验证组合时，请使用 ComfyUI
+ComfyUI 现有的 `transformers` 在此范围内时无需升级或降级。需要显式安装 4.x 的已验证组合时，请使用 ComfyUI
 自己的 Python：
 
 ```powershell
@@ -425,7 +432,7 @@ Windows 便携版：
 ..\python_embeded\python.exe -m pip install --upgrade "transformers==4.57.6" "tokenizers==0.22.2"
 ```
 
-升级后重启 ComfyUI。不要单独安装 `transformers` 5.x，也不要因此重装 ComfyUI 的 PyTorch。
+更换版本后重启 ComfyUI，不要因此重装 ComfyUI 的 PyTorch。
 
 ## 中文数字、日期与年份怎么读
 
