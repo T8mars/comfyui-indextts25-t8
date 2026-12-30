@@ -42,10 +42,12 @@ sys.modules[spec.name] = module
 fake_nodes = types.ModuleType("t8_plugin_probe.nodes_v3")
 fake_nodes.comfy_entrypoint = object()
 sys.modules[fake_nodes.__name__] = fake_nodes
+original_path = sys.path.copy()
 spec.loader.exec_module(module)
-import indextts
+from t8_plugin_probe import indextts
 assert pathlib.Path(indextts.__file__).resolve() == (root / "indextts" / "__init__.py").resolve()
-assert sys.path[0] == str(root)
+assert sys.path == original_path
+assert "indextts" not in sys.modules
 declared = re.search(r'^version\\s*=\\s*"([^"]+)"', (root / "pyproject.toml").read_text(), re.MULTILINE)
 assert declared is not None and module.__version__ == declared.group(1)
 """
@@ -98,6 +100,7 @@ spec = importlib.util.spec_from_file_location(
 )
 plugin = importlib.util.module_from_spec(spec)
 sys.modules[package_name] = plugin
+assert str(root) not in sys.path
 spec.loader.exec_module(plugin)
 extension = asyncio.run(plugin.comfy_entrypoint())
 nodes = asyncio.run(extension.get_node_list())
@@ -125,17 +128,15 @@ assert downloads == ["huggingface", str(root)]
 assert sys.modules["indextts"] is foreign
 assert sys.modules["indextts.utils.common"] is foreign_common
 cache = sys.modules[package_name + ".runtime.model_cache"]
-cache.require_runtime_dependencies = lambda root: None
-try:
-    cache._load_core_class()
-except RuntimeError as error:
-    assert foreign.__file__ in str(error), str(error)
-    assert "重启 ComfyUI" in str(error)
-else:
-    raise AssertionError("A conflicting inference core must not be silently replaced")
+core = cache._load_core_class()
+assert core.__module__ == package_name + ".indextts.infer_v2_5"
+gpt = sys.modules[package_name + ".indextts.gpt.model_v2"]
+assert gpt.GenerationMixin.__module__ == package_name + ".indextts.gpt.transformers_generation_utils"
+assert str(root) not in sys.path
+assert "indextts.gpt" not in sys.modules
 assert sys.modules["indextts"] is foreign
 assert sys.modules["indextts.utils.common"] is foreign_common
-print("foreign-core registration and diagnostics passed")
+print("foreign-core registration and inference import passed")
 """
     completed = subprocess.run(
         [sys.executable, "-I", "-c", script],

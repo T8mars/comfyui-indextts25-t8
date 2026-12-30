@@ -15,7 +15,7 @@ import os
 from typing import List, Set
 from urllib.request import urlopen, Request
 
-from indextts.utils.network_detection import need_proxy
+from .network_detection import need_proxy
 
 logger = logging.getLogger(__name__)
 

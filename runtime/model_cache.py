@@ -32,11 +32,10 @@ class CacheEntry:
 
 
 def _load_core_class():
-    root_string = str(PLUGIN_ROOT)
-    if root_string in sys.path:
-        sys.path.remove(root_string)
-    sys.path.insert(0, root_string)
-    existing = sys.modules.get("indextts")
+    # Only the standalone runtime uses a top-level import. Guard that case
+    # without changing the search order for other Python packages.
+    standalone = "." not in __package__
+    existing = sys.modules.get("indextts") if standalone else None
     if existing is not None:
         existing_filename = getattr(existing, "__file__", None)
         existing_file = Path(existing_filename).resolve() if existing_filename else None
@@ -49,7 +48,10 @@ def _load_core_class():
             )
     require_runtime_dependencies(PLUGIN_ROOT)
     try:
-        from indextts.infer_v2_5 import IndexTTS2
+        if standalone:
+            from indextts.infer_v2_5 import IndexTTS2
+        else:
+            from ..indextts.infer_v2_5 import IndexTTS2
     except Exception as exc:
         raise RuntimeError(
             f"无法导入节点内置的 IndexTTS 2.5 核心（{type(exc).__name__}: {exc}）。"

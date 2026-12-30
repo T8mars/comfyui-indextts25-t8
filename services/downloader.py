@@ -360,9 +360,6 @@ def download_main_model(
 
 
 def download_auxiliary_models(target: Path, source: str) -> None:
-    root_string = str(PLUGIN_ROOT)
-    if root_string not in sys.path:
-        sys.path.insert(0, root_string)
     if "." in __package__:
         from ..indextts.utils.model_download import (
             ensure_models_available,

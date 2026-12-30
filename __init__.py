@@ -3,13 +3,9 @@
 import sys
 from pathlib import Path
 
-# ComfyUI 2026.08 no longer guarantees that every custom-node directory is
-# present on ``sys.path`` while importing an extension package.  The bundled
-# upstream core still uses its official absolute ``indextts.*`` imports, so the
-# repository root must be discoverable before importing any runtime module.
+# Keep the node's core inside the extension namespace. ComfyUI can load
+# several unrelated packages named indextts in the same Python process.
 _PLUGIN_ROOT = Path(__file__).resolve().parent
-if str(_PLUGIN_ROOT) not in sys.path:
-    sys.path.insert(0, str(_PLUGIN_ROOT))
 
 if __package__:
     from .project_meta import PROJECT_VERSION

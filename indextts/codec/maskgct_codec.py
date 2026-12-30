@@ -1,4 +1,4 @@
-from indextts.utils.maskgct.models.codec.kmeans.repcodec_model import RepCodec
+from ..utils.maskgct.models.codec.kmeans.repcodec_model import RepCodec
 
 
 def build_semantic_codec(cfg):

@@ -18,30 +18,30 @@ warnings.filterwarnings("ignore", category=UserWarning)
 
 from omegaconf import OmegaConf
 
-from indextts.codec.models import EnhancedCodec
-from indextts.gpt.model_v2 import UnifiedVoice
-from indextts.utils.checkpoint import load_checkpoint
-from indextts.utils.common import fade_out_pcm_tail, save_pcm_wav
-from indextts.utils.duration_control import (
+from .codec.models import EnhancedCodec
+from .gpt.model_v2 import UnifiedVoice
+from .utils.checkpoint import load_checkpoint
+from .utils.common import fade_out_pcm_tail, save_pcm_wav
+from .utils.duration_control import (
     allocate_target_frames,
     fit_waveform_length,
     normalize_target_duration,
 )
-from indextts.utils.front import TextNormalizer
-from indextts.utils.tokenizer import get_tokenizer, lang_to_token
-from indextts.utils.ja_g2p import JapaneseG2PProcessor
-from indextts.utils.nemo_tn import normalize_text as nemo_text_normalize
-from indextts.utils.precision import resolve_gpt_precision
-from indextts.utils.reference_condition_cache import ReferenceConditionCache
-from indextts.utils.text_segmentation import (
+from .utils.front import TextNormalizer
+from .utils.tokenizer import get_tokenizer, lang_to_token
+from .utils.ja_g2p import JapaneseG2PProcessor
+from .utils.nemo_tn import normalize_text as nemo_text_normalize
+from .utils.precision import resolve_gpt_precision
+from .utils.reference_condition_cache import ReferenceConditionCache
+from .utils.text_segmentation import (
     language_aware_token_budget,
     language_from_prefix,
 )
 
-from indextts.s2mel.modules.commons import load_checkpoint2, MyModel
-from indextts.s2mel.modules.bigvgan import bigvgan
-from indextts.s2mel.modules.campplus.DTDNN import CAMPPlus
-from indextts.s2mel.modules.audio import mel_spectrogram
+from .s2mel.modules.commons import load_checkpoint2, MyModel
+from .s2mel.modules.bigvgan import bigvgan
+from .s2mel.modules.campplus.DTDNN import CAMPPlus
+from .s2mel.modules.audio import mel_spectrogram
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from transformers import SeamlessM4TFeatureExtractor, Wav2Vec2BertModel
 import random
@@ -267,7 +267,7 @@ class IndexTTS2:
         if self.use_cuda_kernel:
             # preload the CUDA kernel for BigVGAN
             try:
-                from indextts.s2mel.modules.bigvgan.alias_free_activation.cuda import (
+                from .s2mel.modules.bigvgan.alias_free_activation.cuda import (
                     activation1d,
                 )
 
@@ -284,7 +284,7 @@ class IndexTTS2:
 
         w2v_bert_dir = os.path.join(self.model_dir, "hf_cache", "w2v-bert-2.0")
         if not os.path.isdir(w2v_bert_dir):
-            from indextts.utils.model_download import ensure_models_available
+            from .utils.model_download import ensure_models_available
 
             aux_paths = ensure_models_available(self.model_dir)
             w2v_bert_dir = aux_paths["w2v_bert"]
@@ -342,7 +342,7 @@ class IndexTTS2:
             self.model_dir, "hf_cache", "campplus_cn_common.bin"
         )
         if not os.path.isfile(campplus_ckpt_path):
-            from indextts.utils.model_download import ensure_models_available
+            from .utils.model_download import ensure_models_available
 
             aux_paths = ensure_models_available(self.model_dir)
             campplus_ckpt_path = aux_paths["campplus"]
@@ -356,7 +356,7 @@ class IndexTTS2:
 
         bigvgan_dir = os.path.join(self.model_dir, "hf_cache", "bigvgan")
         if not os.path.isdir(bigvgan_dir):
-            from indextts.utils.model_download import ensure_models_available
+            from .utils.model_download import ensure_models_available
 
             aux_paths = ensure_models_available(self.model_dir)
             bigvgan_dir = aux_paths["bigvgan"]

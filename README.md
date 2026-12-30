@@ -21,7 +21,13 @@ IndexTTS 2.5 的 ComfyUI V3 原生节点集成。节点菜单位于：
 
 本目录固定使用 IndexTTS 2.5 推理核心和正式 2.5 模型清单，不会回退或误载 IndexTTS 2.0。
 
-当前版本基线：**ComfyUI Node 0.23.4 · Desktop 0.26.5 · Core `ee40fa7d` · Upstream Model `c39ce5ba`**。
+当前版本基线：**ComfyUI Node 0.23.5 · Desktop 0.26.5 · Core `ee40fa7d` · Upstream Model `c39ce5ba`**。
+
+### v0.23.5 同名推理核心与 Transformers 缓存兼容
+
+- [#8](https://github.com/T8mars/comfyui-indextts25-t8/issues/8) 从节点注册到模型加载都使用本节点内置的 2.5 核心。其他插件先导入同名 `indextts` 时，无需替换它们的模块或修改全局搜索路径。
+- [#9](https://github.com/T8mars/comfyui-indextts25-t8/issues/9) 新版 Transformers 使用 `DynamicCache(offloading=True)`，仅在旧版需要时才导入 `OffloadedCache`。默认采样和普通缓存保持不变。
+- 完整更新节点并重启 ComfyUI。若 Manager 仍显示旧版，可从本仓库的 [v0.23.5 发布页](https://github.com/T8mars/comfyui-indextts25-t8/releases/tag/v0.23.5) 获取对应版本。
 
 ### v0.23.4 默认采样改为随机采样、1 路
 
@@ -418,8 +424,8 @@ IndexTTS 生成、时间轴编辑和原文字幕回写仍然正常使用。
 ### 云镜像恢复后提示 `No module named 'indextts.speech_rate_guard'`
 
 - 先检查节点目录下 `indextts/speech_rate_guard.py` 是否存在；缺失时请完整更新/重装节点并完全重启 ComfyUI，不要只覆盖单个文件。
-- 文件存在仍报错，通常是另一份 IndexTTS 节点或 Python 包先被加载。节点注册和轻量工具使用本节点内置模块；加载模型时若检测到同名核心冲突，会显示冲突包路径。
-- 请禁用重复的 IndexTTS 节点，或将它们放到独立环境，再完全重启 ComfyUI。本节点不会自动卸载、覆盖或替换其他节点已加载的 Python 包。
+- 文件存在时，请核对节点目录内 `pyproject.toml` 版本并完全重启。0.23.5 起，节点注册、辅助工具和推理核心使用包内导入，不会替换其他插件加载的同名包。
+- 若提示无法导入 `OffloadedCache`，请确认报错路径属于更新后的节点。旧镜像可能保留多份节点，更新时请保留一份完整的本节点目录。
 
 ### 依赖版本兼容
 

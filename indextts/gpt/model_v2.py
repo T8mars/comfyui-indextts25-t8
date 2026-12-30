@@ -6,18 +6,18 @@ import torch.nn.functional as F
 
 import transformers
 from transformers import GPT2Config, LogitsProcessorList
-from indextts.gpt.transformers_gpt2 import GPT2PreTrainedModel, GPT2Model
-from indextts.gpt.transformers_generation_utils import GenerationMixin
+from .transformers_gpt2 import GPT2PreTrainedModel, GPT2Model
+from .transformers_generation_utils import GenerationMixin
 
 # from transformers import GPT2Config, GPT2PreTrainedModel, LogitsProcessorList
 from transformers.modeling_outputs import CausalLMOutputWithCrossAttentions
-from indextts.gpt._hf4_compat import assert_device_map, get_device_map
+from ._hf4_compat import assert_device_map, get_device_map
 
-from indextts.gpt.conformer_encoder import ConformerEncoder
-from indextts.gpt.perceiver import PerceiverResampler
-from indextts.utils.arch_util import AttentionBlock
-from indextts.utils.typical_sampling import TypicalLogitsWarper
-from indextts.utils.tokenizer import LANGUAGE_DICT
+from .conformer_encoder import ConformerEncoder
+from .perceiver import PerceiverResampler
+from ..utils.arch_util import AttentionBlock
+from ..utils.typical_sampling import TypicalLogitsWarper
+from ..utils.tokenizer import LANGUAGE_DICT
 
 
 def null_position_embeddings(range, dim):
@@ -450,7 +450,7 @@ class UnifiedVoice(nn.Module):
             except ImportError:
                 raise ImportError("flash_attn is required for acceleration but not installed. Please install from https://github.com/Dao-AILab/flash-attention/releases/")
 
-            from indextts.accel import GPT2AccelModel, AccelInferenceEngine
+            from ..accel import GPT2AccelModel, AccelInferenceEngine
 
             # Create accel model
             accel_gpt = GPT2AccelModel(gpt_config)

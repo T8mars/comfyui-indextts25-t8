@@ -4,7 +4,7 @@ import random
 import torch
 import torchaudio
 
-from indextts.utils.audio_io import load_audio_file
+from .audio_io import load_audio_file
 
 MATPLOTLIB_FLAG = False
 

@@ -5,7 +5,7 @@ from torch.nn import functional as F
 
 from . import commons
 import logging
-from indextts.utils.jit_compat import jit_script
+from ....utils.jit_compat import jit_script
 
 logger = logging.getLogger(__name__)
 

@@ -1,7 +1,7 @@
 import math
 import torch
 from torch.nn import functional as F
-from indextts.utils.jit_compat import jit_script
+from ....utils.jit_compat import jit_script
 
 
 def init_weights(m, mean=0.0, std=0.01):

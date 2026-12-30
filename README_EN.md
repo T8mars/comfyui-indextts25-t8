@@ -21,7 +21,13 @@ Creator: **Bilibili: T8star-Aix**.
 
 This repository is locked to the IndexTTS 2.5 inference core and the official 2.5 model manifest. It will not fall back to or accidentally load IndexTTS 2.0.
 
-Current baseline: **ComfyUI Node 0.23.4 · Desktop 0.26.5 · Core `ee40fa7d` · Upstream Model `c39ce5ba`**.
+Current baseline: **ComfyUI Node 0.23.5 · Desktop 0.26.5 · Core `ee40fa7d` · Upstream Model `c39ce5ba`**.
+
+### v0.23.5 inference imports and Transformers cache compatibility
+
+- [#8](https://github.com/T8mars/comfyui-indextts25-t8/issues/8) Registration and model loading now use the bundled 2.5 core even if another plugin imports its own `indextts` first. The node leaves other packages and the Python search path alone.
+- [#9](https://github.com/T8mars/comfyui-indextts25-t8/issues/9) Newer Transformers use `DynamicCache(offloading=True)`. Only older versions need the legacy `OffloadedCache` import. Defaults for sampling and regular caching are unchanged.
+- Update the entire node and restart ComfyUI. If Manager still lists an older version, use the [v0.23.5 release](https://github.com/T8mars/comfyui-indextts25-t8/releases/tag/v0.23.5).
 
 ### v0.23.4 sampling with one beam by default
 
@@ -408,8 +414,8 @@ The pinned core has been verified on Windows, Python 3.10, and PyTorch 2.8. For 
 ### Cloud-image restore: `No module named 'indextts.speech_rate_guard'`
 
 - Check that `indextts/speech_rate_guard.py` exists inside this node directory. If missing, update/reinstall the complete node and fully restart ComfyUI; do not replace individual files.
-- If the file exists, another IndexTTS node or Python package may have loaded first. Node registration and lightweight tools use this node's bundled modules; model loading reports the conflicting core's path.
-- Disable duplicate IndexTTS nodes or run them in separate environments, then fully restart ComfyUI. This node will not unload, overwrite, or replace another node's loaded Python package.
+- If the file exists, check the version in the node's `pyproject.toml` and fully restart ComfyUI. Starting with 0.23.5 the node imports its own helpers and inference core without replacing another plugin's package.
+- For an `OffloadedCache` import error, check which directory the traceback points to. A restored image may include stale copies of this node. Keep one complete, up-to-date copy.
 
 ### Dependency compatibility
 

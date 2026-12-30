@@ -7,7 +7,7 @@ from munch import Munch
 import json
 import argparse
 from torch.nn.parallel import DistributedDataParallel as DDP
-from indextts.utils.jit_compat import jit_script
+from ...utils.jit_compat import jit_script
 
 def str2bool(v):
     if isinstance(v, bool):
@@ -391,8 +391,8 @@ def normalize_f0(f0_sequence):
 class MyModel(nn.Module):
     def __init__(self,args, use_emovec=False, use_gpt_latent=False):
         super(MyModel, self).__init__()
-        from indextts.s2mel.modules.flow_matching import CFM
-        from indextts.s2mel.modules.length_regulator import InterpolateRegulator
+        from .flow_matching import CFM
+        from .length_regulator import InterpolateRegulator
         
         length_regulator = InterpolateRegulator(
             channels=args.length_regulator.channels,

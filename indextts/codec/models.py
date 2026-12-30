@@ -13,8 +13,8 @@ from torch.nn import functional as F
 
 logger = logging.getLogger(__name__)
 
-from indextts.codec.amphion_codec.quantize import ResidualVQ
-from indextts.codec.kmeans.vocos import VocosBackbone
+from .amphion_codec.quantize import ResidualVQ
+from .kmeans.vocos import VocosBackbone
 
 
 def init_weights(m):

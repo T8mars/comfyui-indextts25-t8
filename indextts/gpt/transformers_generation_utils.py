@@ -30,7 +30,7 @@ from transformers.cache_utils import (
     EncoderDecoderCache,
     StaticCache,
 )
-from indextts.gpt._hf4_compat import DynamicCache, OffloadedCache, fill_generation_defaults
+from ._hf4_compat import DynamicCache, create_offloaded_cache, fill_generation_defaults
 try:
     from transformers.cache_utils import QuantizedCacheConfig
 except ImportError:  # Transformers 4.57+
@@ -42,8 +42,8 @@ from transformers.configuration_utils import PretrainedConfig
 from transformers.integrations.deepspeed import is_deepspeed_zero3_enabled
 from transformers.integrations.fsdp import is_fsdp_managed_module
 from transformers.modeling_outputs import CausalLMOutputWithPast, Seq2SeqLMOutput
-from indextts.gpt._hf4_compat import isin_mps_friendly
-from indextts.gpt._hf4_compat import ExtensionsTrie
+from ._hf4_compat import isin_mps_friendly
+from ._hf4_compat import ExtensionsTrie
 from transformers.utils import (
     ModelOutput,
     is_accelerate_available,
@@ -53,8 +53,8 @@ from transformers.utils import (
     is_torchdynamo_compiling,
     logging,
 )
-from indextts.gpt._hf4_compat import DisjunctiveConstraint, PhrasalConstraint
-from indextts.gpt._hf4_compat import BeamScorer, BeamSearchScorer, ConstrainedBeamSearchScorer
+from ._hf4_compat import DisjunctiveConstraint, PhrasalConstraint
+from ._hf4_compat import BeamScorer, BeamSearchScorer, ConstrainedBeamSearchScorer
 from transformers.generation.candidate_generator import (
     AssistedCandidateGenerator,
     AssistedCandidateGeneratorDifferentTokenizers,
@@ -104,7 +104,7 @@ from transformers.generation.logits_process import (
     TypicalLogitsWarper,
     UnbatchedClassifierFreeGuidanceLogitsProcessor,
 )
-from indextts.gpt._hf4_compat import HammingDiversityLogitsProcessor
+from ._hf4_compat import HammingDiversityLogitsProcessor
 from transformers.generation.stopping_criteria import (
     ConfidenceCriteria,
     EosTokenCriteria,
@@ -1814,7 +1814,7 @@ class GenerationMixin:
                     cache_class = QUANT_BACKEND_CLASSES_MAPPING[backend]
                     model_kwargs[cache_name] = cache_class(cache_config)
             elif generation_config.cache_implementation == "offloaded":
-                model_kwargs[cache_name] = OffloadedCache()
+                model_kwargs[cache_name] = create_offloaded_cache()
 
         # Use DynamicCache() instance by default. This will avoid back and forth from legacy format that
         # keeps copying the cache thus using much more memory

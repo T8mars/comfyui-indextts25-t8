@@ -4,7 +4,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 from einops import rearrange
 from torch.nn.utils import weight_norm
-from indextts.utils.jit_compat import jit_script
+from ....utils.jit_compat import jit_script
 
 
 def WNConv1d(*args, **kwargs):

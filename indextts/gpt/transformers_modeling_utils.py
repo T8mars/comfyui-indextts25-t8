@@ -44,7 +44,7 @@ from transformers.configuration_utils import PretrainedConfig
 from transformers.dynamic_module_utils import custom_object_save
 from transformers.generation import GenerationConfig
 import transformers
-from indextts.gpt.transformers_generation_utils import GenerationMixin
+from .transformers_generation_utils import GenerationMixin
 from transformers.generation import GenerationConfig
 
 
@@ -57,7 +57,7 @@ from transformers.pytorch_utils import (
     is_torch_greater_or_equal_than_1_13,
     prune_linear_layer,
 )
-from indextts.gpt._hf4_compat import find_pruneable_heads_and_indices, prune_conv1d_layer, prune_layer
+from ._hf4_compat import find_pruneable_heads_and_indices, prune_conv1d_layer, prune_layer
 from transformers.quantizers import AutoHfQuantizer, HfQuantizer
 from transformers.quantizers.quantizers_utils import get_module_from_name
 from transformers.safetensors_conversion import auto_conversion
@@ -87,7 +87,7 @@ from transformers.utils import (
     logging,
     replace_return_docstrings,
 )
-from indextts.gpt._hf4_compat import (
+from ._hf4_compat import (
     FLAX_WEIGHTS_NAME,
     TF2_WEIGHTS_NAME,
     TF_WEIGHTS_NAME,

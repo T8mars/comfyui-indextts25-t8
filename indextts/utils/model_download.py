@@ -57,7 +57,7 @@ def _download_single_file(
     revision: str | None = None,
 ) -> str:
     """Download a single file from a HF/ModelScope repo to a specific local path."""
-    from indextts.utils.examples_downloader import _download_file
+    from .examples_downloader import _download_file
 
     os.makedirs(os.path.dirname(local_path), exist_ok=True)
 

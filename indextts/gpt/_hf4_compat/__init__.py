@@ -21,14 +21,6 @@ try:
 except ImportError:  # Transformers 5
     from transformers.tokenization_python import ExtensionsTrie
 
-try:
-    from transformers.cache_utils import OffloadedCache
-except ImportError:  # Transformers 5
-
-    class OffloadedCache:
-        """Placeholder: only used by cache_implementation="offloaded", which IndexTTS never selects."""
-
-
 from .beam_constraints import Constraint, ConstraintListState, DisjunctiveConstraint, PhrasalConstraint
 from .beam_search import BeamScorer, BeamSearchScorer, ConstrainedBeamSearchScorer
 from .model_parallel_utils import assert_device_map, get_device_map
@@ -50,6 +42,17 @@ else:  # Transformers 5 dropped the tuple format that the vendored GPT-2 still u
             for layer_idx, (keys, values) in enumerate(past_key_values or ()):
                 cache.update(keys, values, layer_idx)
             return cache
+
+
+def create_offloaded_cache():
+    """Use the native offloading API where available, including Transformers 5."""
+    if "offloading" in inspect.signature(DynamicCache.__init__).parameters:
+        return DynamicCache(offloading=True)
+
+    # Transformers 4.52 predates DynamicCache(offloading=True).
+    from transformers.cache_utils import OffloadedCache
+
+    return OffloadedCache()
 
 
 # Transformers 5 leaves unset generation parameters as None and fills them inside its own `generate`.

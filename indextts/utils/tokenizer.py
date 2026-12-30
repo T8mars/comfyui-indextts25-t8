@@ -440,7 +440,7 @@ if __name__ == "__main__":
         "実は昨年、11kgの減量にも成功していたという。",
     ]
     
-    from indextts.utils.common import tokenize_by_CJK_char
+    from .common import tokenize_by_CJK_char
     tokenizer = get_tokenizer(multilingual=True)
     success_count = 0
     error_count = 0
